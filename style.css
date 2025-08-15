@@ -1,0 +1,271 @@
+/* Estilos globales */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #333;
+  background-color: #fafafa;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Contenedor general que divide la página en panel de invitados y plano */
+#container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Paneles laterales (invitados y mesas) */
+.sidebar {
+  background-color: #ffffff;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Panel de invitados (izquierda) */
+#guest-panel {
+  flex: 0 0 180px;
+  border-right: 1px solid #ddd;
+}
+
+/* Panel de mesas (derecha) */
+#table-panel {
+  flex: 0 0 240px;
+  border-left: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+#guest-panel h2,
+#table-panel h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+/* Contenedor del listado */
+#guests {
+  list-style: none;
+}
+
+/* Cada invitado */
+.guest {
+  background-color: #eef2f7;
+  border: 1px solid #c3cfe4;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  cursor: grab;
+  user-select: none;
+  width: fit-content;
+}
+
+.guest.dragging {
+  opacity: 0.5;
+}
+
+/* Instrucciones en el panel de invitados */
+#guest-list .instructions {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.3;
+}
+
+/* Contenedor del plano (central) */
+#plan-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Contenedor que envuelve el plano. Permite desplazamiento cuando el plano está escalado */
+#floor-plan-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  position: relative;
+  padding: 16px;
+}
+
+/* Elemento que contiene la imagen del plano y elementos arrastrados */
+#floor-plan {
+  position: relative;
+  width: 100%;
+  /* El padding-bottom define la relación de aspecto de la imagen (alto/ancho). La imagen original es aproximadamente 1087×768 píxeles → 768/1087 ≈ 0.7075. */
+  padding-bottom: 70.75%;
+  background-image: url("background.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid #ddd;
+  /* La escala por defecto será 1; se ajustará dinámicamente mediante el control de zoom */
+  transform: scale(1);
+  transform-origin: top left;
+}
+
+/* Controles de zoom */
+#zoom-controls {
+  padding: 8px 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#zoom-controls label {
+  font-size: 0.9rem;
+  color: #333;
+}
+
+#zoom-range {
+  flex: 1 1 auto;
+}
+
+/* Estilos del listado de asignaciones y botón de exportar (en el panel derecho) */
+#assignment-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+#assignment-table th,
+#assignment-table td {
+  border: 1px solid #ddd;
+  padding: 4px;
+  text-align: left;
+}
+
+#assignment-table th {
+  background-color: #f5f5f5;
+  font-weight: bold;
+}
+
+#export-button {
+  display: inline-block;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  background-color: #3c8dbc;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#export-button:hover {
+  background-color: #327ab7;
+}
+
+/* Botón para exportar la imagen del seating chart */
+#export-image-button {
+  display: inline-block;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  background-color: #5b8bbf;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+#export-image-button:hover {
+  background-color: #4f7ca8;
+}
+
+/* Tarjetas de mesas y asientos (panel derecho) */
+/* Contenedores superpuestos para cada mesa en el plano */
+.table-overlay {
+  position: absolute;
+  /* opcional: un ligero borde para identificar la mesa */
+  /* border: 1px dashed #ccc; */
+  pointer-events: auto;
+  z-index: 15;
+}
+
+/*
+ * Cada mesa contiene un conjunto de asientos que se posicionan
+ * individualmente mediante JavaScript. Las casillas de asiento
+ * tienen posición absoluta para permitir colocarlas en círculo
+ * alrededor de cada mesa. El tamaño y la ubicación se establecen
+ * en tiempo de ejecución. Se mantienen estilos básicos para la
+ * apariencia general y el comportamiento de arrastre.
+ */
+.table-overlay .seats-grid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.seat-slot {
+  border: 1px solid #c3cfe4;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.45rem;
+  overflow: hidden;
+}
+
+.seat-slot.occupied {
+  background-color: #d4e1f0;
+}
+
+.seat-slot .seat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-slot .remove-seat {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  font-size: 0.8rem;
+  color: #666;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Invitados (lista de nombres) */
+.guest {
+  background-color: #eef2f7;
+  border: 1px solid #c3cfe4;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  cursor: grab;
+  user-select: none;
+  width: fit-content;
+  font-size: 0.8rem;
+}
+
+.guest.dragging {
+  opacity: 0.5;
+}
+
+/* Configuración de cursor para el panel del plano */
+#floor-plan-wrapper {
+  cursor: grab;
+}
+
+#floor-plan-wrapper.panning {
+  cursor: grabbing;
+}
